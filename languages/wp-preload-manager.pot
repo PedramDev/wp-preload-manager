@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Preload Manager 1.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/PedramDev/wp-preload-manager/issues\n"
+"POT-Creation-Date: 2026-06-02 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: wp-preload-manager\n"
+
+msgid "WP Preload Manager"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Homepage / front page"
+msgstr ""
+
+msgid "Posts page / blog home"
+msgstr ""
+
+msgid "Exact URL path, for example /shop/"
+msgstr ""
+
+msgid "URL path contains text"
+msgstr ""
+
+msgid "Regex match on URL path"
+msgstr ""
+
+msgid "Specific post, page, or product by ID"
+msgstr ""
+
+msgid "All single items of a post type"
+msgstr ""
+
+msgid "Blog posts inside a category"
+msgstr ""
+
+msgid "Blog category archive page"
+msgstr ""
+
+msgid "Taxonomy archive page, for example product_cat:iphone"
+msgstr ""
+
+msgid "Single item with a taxonomy term, for example product_cat:iphone"
+msgstr ""
+
+msgid "All single pages/posts/products"
+msgstr ""
+
+msgid "All archive pages"
+msgstr ""
+
+msgid "Create targeted preload rules for LCP images, hero banners, Elementor background slides, WooCommerce category headers, and other critical images."
+msgstr ""
+
+msgid "Each matching rule prints a controlled <code>&lt;link rel=\"preload\" as=\"image\"&gt;</code> tag in the page head."
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Condition"
+msgstr ""
+
+msgid "Condition value"
+msgstr ""
+
+msgid "Image URL(s)"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "MIME type"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Add new rule"
+msgstr ""
+
+msgid "Optional responsive image fields"
+msgstr ""
+
+msgid "For normal image tags you can also store imagesrcset and imagesizes. For Elementor background images, the main Image URL field is usually enough."
+msgstr ""
+
+msgid "These optional fields are shown inside each row after expanding the advanced section with the browser inspector is not required."
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Examples"
+msgstr ""
+
+msgid "or"
+msgstr ""
+
+msgid "Blog category slug or ID, for example"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "For example /shop/ or product_cat:iphone"
+msgstr ""
+
+msgid "One image URL per line"
+msgstr ""
+
+msgid "Advanced responsive preload attributes"
+msgstr ""
+
+msgid "imagesrcset"
+msgstr ""
+
+msgid "imagesizes"
+msgstr ""
+
+msgid "For example (min-width: 768px)"
+msgstr ""
+
+msgid "No type"
+msgstr ""
+
+msgid "None"
+msgstr ""

@@ -1,0 +1,140 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Preload Manager 1.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/PedramDev/wp-preload-manager/issues\n"
+"POT-Creation-Date: 2026-06-02 00:00+0000\n"
+"PO-Revision-Date: 2026-06-02 00:00+0000\n"
+"Last-Translator: Pedram Karimi <https://github.com/PedramDev/>\n"
+"Language-Team: Persian\n"
+"Language: fa_IR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: ChatGPT\n"
+"X-Domain: wp-preload-manager\n"
+
+msgid "WP Preload Manager"
+msgstr "مدیریت Preload وردپرس"
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Homepage / front page"
+msgstr "صفحه اصلی سایت"
+
+msgid "Posts page / blog home"
+msgstr "صفحه نوشته‌ها / بلاگ"
+
+msgid "Exact URL path, for example /shop/"
+msgstr "آدرس دقیق صفحه، مثلا /shop/"
+
+msgid "URL path contains text"
+msgstr "آدرس شامل عبارت خاص"
+
+msgid "Regex match on URL path"
+msgstr "تطبیق Regex روی مسیر URL"
+
+msgid "Specific post, page, or product by ID"
+msgstr "نوشته، برگه یا محصول خاص با ID"
+
+msgid "All single items of a post type"
+msgstr "همه آیتم‌های تکی یک Post Type"
+
+msgid "Blog posts inside a category"
+msgstr "نوشته‌های داخل یک دسته‌بندی بلاگ"
+
+msgid "Blog category archive page"
+msgstr "صفحه آرشیو دسته‌بندی بلاگ"
+
+msgid "Taxonomy archive page, for example product_cat:iphone"
+msgstr "صفحه آرشیو taxonomy، مثلا product_cat:iphone"
+
+msgid "Single item with a taxonomy term, for example product_cat:iphone"
+msgstr "آیتم تکی دارای term خاص، مثلا product_cat:iphone"
+
+msgid "All single pages/posts/products"
+msgstr "همه صفحات تکی: نوشته، برگه، محصول"
+
+msgid "All archive pages"
+msgstr "همه صفحات آرشیو"
+
+msgid "Create targeted preload rules for LCP images, hero banners, Elementor background slides, WooCommerce category headers, and other critical images."
+msgstr "برای تصویر LCP، بنر هیرو، اسلایدهای پس‌زمینه المنتور، هدر دسته‌های ووکامرس و تصاویر مهم، قانون preload هدفمند بسازید."
+
+msgid "Each matching rule prints a controlled <code>&lt;link rel=\"preload\" as=\"image\"&gt;</code> tag in the page head."
+msgstr "هر قانونِ منطبق، یک تگ کنترل‌شده <code>&lt;link rel=\"preload\" as=\"image\"&gt;</code> را داخل head صفحه چاپ می‌کند."
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "Condition"
+msgstr "شرط"
+
+msgid "Condition value"
+msgstr "مقدار شرط"
+
+msgid "Image URL(s)"
+msgstr "URL تصویرها"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "MIME type"
+msgstr "MIME Type"
+
+msgid "Priority"
+msgstr "Priority"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Add new rule"
+msgstr "افزودن قانون جدید"
+
+msgid "Optional responsive image fields"
+msgstr "فیلدهای اختیاری برای تصویر ریسپانسیو"
+
+msgid "For normal image tags you can also store imagesrcset and imagesizes. For Elementor background images, the main Image URL field is usually enough."
+msgstr "برای تصویرهای معمولی می‌توانید imagesrcset و imagesizes را هم وارد کنید. برای پس‌زمینه‌های المنتور، معمولا همان فیلد URL تصویر کافی است."
+
+msgid "These optional fields are shown inside each row after expanding the advanced section with the browser inspector is not required."
+msgstr "این فیلدهای اختیاری داخل هر ردیف و در بخش پیشرفته نمایش داده می‌شوند و نیازی به Inspector مرورگر برای وارد کردنشان نیست."
+
+msgid "Save settings"
+msgstr "ذخیره تنظیمات"
+
+msgid "Examples"
+msgstr "نمونه‌ها"
+
+msgid "or"
+msgstr "یا"
+
+msgid "Blog category slug or ID, for example"
+msgstr "Slug یا ID دسته‌بندی بلاگ، مثلا"
+
+msgid "Yes"
+msgstr "بله"
+
+msgid "For example /shop/ or product_cat:iphone"
+msgstr "مثلا /shop/ یا product_cat:iphone"
+
+msgid "One image URL per line"
+msgstr "هر URL تصویر در یک خط"
+
+msgid "Advanced responsive preload attributes"
+msgstr "ویژگی‌های پیشرفته preload ریسپانسیو"
+
+msgid "imagesrcset"
+msgstr "imagesrcset"
+
+msgid "imagesizes"
+msgstr "imagesizes"
+
+msgid "For example (min-width: 768px)"
+msgstr "مثلا (min-width: 768px)"
+
+msgid "No type"
+msgstr "بدون type"
+
+msgid "None"
+msgstr "نداشته باشد"
