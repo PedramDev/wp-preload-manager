@@ -1,67 +1,100 @@
 <?php
 /**
- * Plugin Name: WP Preload Manager
- * Plugin URI: https://github.com/PedramDev/wp-preload-manager
+ * Plugin Name: Image Preload Rules
  * Description: Manage image preload rules for the homepage, exact URLs, URL patterns, post types, categories, taxonomy archives, WooCommerce terms, and custom page conditions. Built for improving LCP on WordPress and WooCommerce sites.
- * Version: 1.1.0
+ * Version: 1.2.1
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: Pedram Karimi
  * Author URI: https://github.com/PedramDev/
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: wp-preload-manager
+ * Text Domain: image-preload-rules
  * Domain Path: /languages
- * Update URI: https://github.com/PedramDev/wp-preload-manager
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-final class WP_Preload_Manager
+final class Image_Preload_Rules_Plugin
 {
-    private const VERSION = '1.1.0';
-    private const OPTION_KEY = 'wp_preload_manager_rules';
-    private const LEGACY_OPTION_KEY = 'ghaborg_preload_manager_rules';
-    private const SETTINGS_GROUP = 'wp_preload_manager_group';
-    private const MENU_SLUG = 'wp-preload-manager';
+    private const VERSION = '1.2.1';
+    private const OPTION_KEY = 'image_preload_rules';
+    private const LEGACY_OPTION_KEYS = ['wp_preload_manager_rules', 'ghaborg_preload_manager_rules'];
+    private const SETTINGS_GROUP = 'image_preload_rules_group';
+    private const MENU_SLUG = 'image-preload-rules';
+
+    /** @var string */
+    private $settings_page_hook = '';
 
     public function __construct()
     {
-        add_action('plugins_loaded', [$this, 'load_textdomain']);
         add_action('admin_init', [$this, 'maybe_migrate_legacy_rules']);
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
         add_action('admin_menu', [$this, 'add_settings_page']);
         add_action('admin_init', [$this, 'register_settings']);
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), [$this, 'add_plugin_action_links']);
         add_action('wp_head', [$this, 'print_preload_links'], 1);
     }
 
-    public function load_textdomain(): void
+    public static function activate(): void
     {
-        load_plugin_textdomain('wp-preload-manager', false, dirname(plugin_basename(__FILE__)) . '/languages');
+        self::migrate_legacy_rules();
     }
 
     public function maybe_migrate_legacy_rules(): void
+    {
+        self::migrate_legacy_rules();
+    }
+
+    private static function migrate_legacy_rules(): void
     {
         if (get_option(self::OPTION_KEY, null) !== null) {
             return;
         }
 
-        $legacy_rules = get_option(self::LEGACY_OPTION_KEY, null);
-        if (is_array($legacy_rules) && !empty($legacy_rules)) {
+        foreach (self::LEGACY_OPTION_KEYS as $legacy_option_key) {
+            $legacy_rules = get_option($legacy_option_key, null);
+            if (!is_array($legacy_rules) || empty($legacy_rules)) {
+                continue;
+            }
+
             update_option(self::OPTION_KEY, $legacy_rules, false);
+            return;
         }
     }
 
     public function add_settings_page(): void
     {
-        add_options_page(
-            __('WP Preload Manager', 'wp-preload-manager'),
-            __('WP Preload Manager', 'wp-preload-manager'),
+        $this->settings_page_hook = (string) add_options_page(
+            __('Image Preload Rules', 'image-preload-rules'),
+            __('Image Preload Rules', 'image-preload-rules'),
             'manage_options',
             self::MENU_SLUG,
             [$this, 'render_settings_page']
+        );
+    }
+
+    public function enqueue_admin_assets(string $hook_suffix): void
+    {
+        if ($hook_suffix !== $this->settings_page_hook) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'image-preload-rules-admin',
+            plugin_dir_url(__FILE__) . 'assets/admin.css',
+            [],
+            self::VERSION
+        );
+
+        wp_enqueue_script(
+            'image-preload-rules-admin',
+            plugin_dir_url(__FILE__) . 'assets/admin.js',
+            [],
+            self::VERSION,
+            true
         );
     }
 
@@ -83,7 +116,7 @@ final class WP_Preload_Manager
         $settings_link = sprintf(
             '<a href="%s">%s</a>',
             esc_url(admin_url('options-general.php?page=' . self::MENU_SLUG)),
-            esc_html__('Settings', 'wp-preload-manager')
+            esc_html__('Settings', 'image-preload-rules')
         );
 
         array_unshift($links, $settings_link);
@@ -206,19 +239,19 @@ final class WP_Preload_Manager
     private function get_conditions(): array
     {
         return [
-            'front_page'       => __('Homepage / front page', 'wp-preload-manager'),
-            'blog_home'        => __('Posts page / blog home', 'wp-preload-manager'),
-            'exact_path'       => __('Exact URL path, for example /shop/', 'wp-preload-manager'),
-            'path_contains'    => __('URL path contains text', 'wp-preload-manager'),
-            'path_regex'       => __('Regex match on URL path', 'wp-preload-manager'),
-            'singular_id'      => __('Specific post, page, or product by ID', 'wp-preload-manager'),
-            'post_type'        => __('All single items of a post type', 'wp-preload-manager'),
-            'post_category'    => __('Blog posts inside a category', 'wp-preload-manager'),
-            'category_archive' => __('Blog category archive page', 'wp-preload-manager'),
-            'taxonomy_archive' => __('Taxonomy archive page, for example product_cat:iphone', 'wp-preload-manager'),
-            'has_term'         => __('Single item with a taxonomy term, for example product_cat:iphone', 'wp-preload-manager'),
-            'all_singular'     => __('All single pages/posts/products', 'wp-preload-manager'),
-            'all_archives'     => __('All archive pages', 'wp-preload-manager'),
+            'front_page'       => __('Homepage / front page', 'image-preload-rules'),
+            'blog_home'        => __('Posts page / blog home', 'image-preload-rules'),
+            'exact_path'       => __('Exact URL path, for example /shop/', 'image-preload-rules'),
+            'path_contains'    => __('URL path contains text', 'image-preload-rules'),
+            'path_regex'       => __('Regex match on URL path', 'image-preload-rules'),
+            'singular_id'      => __('Specific post, page, or product by ID', 'image-preload-rules'),
+            'post_type'        => __('All single items of a post type', 'image-preload-rules'),
+            'post_category'    => __('Blog posts inside a category', 'image-preload-rules'),
+            'category_archive' => __('Blog category archive page', 'image-preload-rules'),
+            'taxonomy_archive' => __('Taxonomy archive page, for example product_cat:iphone', 'image-preload-rules'),
+            'has_term'         => __('Single item with a taxonomy term, for example product_cat:iphone', 'image-preload-rules'),
+            'all_singular'     => __('All single pages/posts/products', 'image-preload-rules'),
+            'all_archives'     => __('All archive pages', 'image-preload-rules'),
         ];
     }
 
@@ -235,29 +268,29 @@ final class WP_Preload_Manager
 
         $conditions = $this->get_conditions();
         ?>
-        <div class="wrap wppm-wrap">
-            <h1><?php echo esc_html__('WP Preload Manager', 'wp-preload-manager'); ?></h1>
+        <div class="wrap ipr-wrap">
+            <h1><?php echo esc_html__('Image Preload Rules', 'image-preload-rules'); ?></h1>
             <p>
-                <?php echo esc_html__('Create targeted preload rules for LCP images, hero banners, Elementor background slides, WooCommerce category headers, and other critical images.', 'wp-preload-manager'); ?>
+                <?php echo esc_html__('Create targeted preload rules for LCP images, hero banners, Elementor background slides, WooCommerce category headers, and other critical images.', 'image-preload-rules'); ?>
             </p>
             <p>
-                <?php echo wp_kses_post(__('Each matching rule prints a controlled <code>&lt;link rel="preload" as="image"&gt;</code> tag in the page head.', 'wp-preload-manager')); ?>
+                <?php echo wp_kses_post(__('Each matching rule prints a controlled <code>&lt;link rel="preload" as="image"&gt;</code> tag in the page head.', 'image-preload-rules')); ?>
             </p>
 
             <form method="post" action="options.php">
                 <?php settings_fields(self::SETTINGS_GROUP); ?>
 
-                <table class="widefat fixed striped" id="wppm-rules-table">
+                <table class="widefat fixed striped" id="ipr-rules-table">
                     <thead>
                     <tr>
-                        <th style="width:72px;"><?php echo esc_html__('Enabled', 'wp-preload-manager'); ?></th>
-                        <th style="width:230px;"><?php echo esc_html__('Condition', 'wp-preload-manager'); ?></th>
-                        <th><?php echo esc_html__('Condition value', 'wp-preload-manager'); ?></th>
-                        <th><?php echo esc_html__('Image URL(s)', 'wp-preload-manager'); ?></th>
-                        <th style="width:155px;"><?php echo esc_html__('Media', 'wp-preload-manager'); ?></th>
-                        <th style="width:132px;"><?php echo esc_html__('MIME type', 'wp-preload-manager'); ?></th>
-                        <th style="width:120px;"><?php echo esc_html__('Priority', 'wp-preload-manager'); ?></th>
-                        <th style="width:82px;"><?php echo esc_html__('Remove', 'wp-preload-manager'); ?></th>
+                        <th style="width:72px;"><?php echo esc_html__('Enabled', 'image-preload-rules'); ?></th>
+                        <th style="width:230px;"><?php echo esc_html__('Condition', 'image-preload-rules'); ?></th>
+                        <th><?php echo esc_html__('Condition value', 'image-preload-rules'); ?></th>
+                        <th><?php echo esc_html__('Image URL(s)', 'image-preload-rules'); ?></th>
+                        <th style="width:155px;"><?php echo esc_html__('Media', 'image-preload-rules'); ?></th>
+                        <th style="width:132px;"><?php echo esc_html__('MIME type', 'image-preload-rules'); ?></th>
+                        <th style="width:120px;"><?php echo esc_html__('Priority', 'image-preload-rules'); ?></th>
+                        <th style="width:82px;"><?php echo esc_html__('Remove', 'image-preload-rules'); ?></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -274,75 +307,40 @@ final class WP_Preload_Manager
                 </table>
 
                 <p>
-                    <button type="button" class="button" id="wppm-add-row"><?php echo esc_html__('Add new rule', 'wp-preload-manager'); ?></button>
+                    <button type="button" class="button" id="ipr-add-row"><?php echo esc_html__('Add new rule', 'image-preload-rules'); ?></button>
                 </p>
 
-                <details class="wppm-advanced-note">
-                    <summary><?php echo esc_html__('Optional responsive image fields', 'wp-preload-manager'); ?></summary>
-                    <p><?php echo esc_html__('For normal image tags you can also store imagesrcset and imagesizes. For Elementor background images, the main Image URL field is usually enough.', 'wp-preload-manager'); ?></p>
-                    <p><?php echo esc_html__('These optional fields are shown inside each row after expanding the advanced section with the browser inspector is not required.', 'wp-preload-manager'); ?></p>
+                <details class="ipr-advanced-note">
+                    <summary><?php echo esc_html__('Optional responsive image fields', 'image-preload-rules'); ?></summary>
+                    <p><?php echo esc_html__('For normal image tags you can also store imagesrcset and imagesizes. For Elementor background images, the main Image URL field is usually enough.', 'image-preload-rules'); ?></p>
+                    <p><?php echo esc_html__('These optional fields appear inside each rule after expanding the advanced section; the browser inspector is not required.', 'image-preload-rules'); ?></p>
                 </details>
 
-                <?php submit_button(__('Save settings', 'wp-preload-manager')); ?>
+                <?php submit_button(__('Save settings', 'image-preload-rules')); ?>
             </form>
 
             <hr>
-            <h2><?php echo esc_html__('Examples', 'wp-preload-manager'); ?></h2>
+            <h2><?php echo esc_html__('Examples', 'image-preload-rules'); ?></h2>
             <table class="widefat striped" style="max-width: 1100px;">
                 <tbody>
-                <tr><td><code>exact_path</code></td><td><code>/shop/</code> <?php echo esc_html__('or', 'wp-preload-manager'); ?> <code>https://example.com/shop/</code></td></tr>
+                <tr><td><code>exact_path</code></td><td><code>/shop/</code> <?php echo esc_html__('or', 'image-preload-rules'); ?> <code>https://example.com/shop/</code></td></tr>
                 <tr><td><code>path_contains</code></td><td><code>/brand/youngkit</code></td></tr>
                 <tr><td><code>path_regex</code></td><td><code>^/product/.*iphone</code></td></tr>
                 <tr><td><code>singular_id</code></td><td><code>123</code></td></tr>
                 <tr><td><code>post_type</code></td><td><code>product</code>, <code>post</code>, <code>page</code></td></tr>
-                <tr><td><code>post_category</code></td><td><?php echo esc_html__('Blog category slug or ID, for example', 'wp-preload-manager'); ?> <code>news</code></td></tr>
-                <tr><td><code>category_archive</code></td><td><?php echo esc_html__('Blog category slug or ID, for example', 'wp-preload-manager'); ?> <code>mobile-accessories</code></td></tr>
+                <tr><td><code>post_category</code></td><td><?php echo esc_html__('Blog category slug or ID, for example', 'image-preload-rules'); ?> <code>news</code></td></tr>
+                <tr><td><code>category_archive</code></td><td><?php echo esc_html__('Blog category slug or ID, for example', 'image-preload-rules'); ?> <code>mobile-accessories</code></td></tr>
                 <tr><td><code>taxonomy_archive</code></td><td><code>product_cat:iphone</code></td></tr>
                 <tr><td><code>has_term</code></td><td><code>product_cat:iphone</code></td></tr>
-                <tr><td><code>media</code></td><td><code>(min-width: 768px)</code> <?php echo esc_html__('or', 'wp-preload-manager'); ?> <code>(max-width: 767px)</code></td></tr>
+                <tr><td><code>media</code></td><td><code>(min-width: 768px)</code> <?php echo esc_html__('or', 'image-preload-rules'); ?> <code>(max-width: 767px)</code></td></tr>
                 </tbody>
             </table>
         </div>
 
-        <template id="wppm-row-template">
+        <template id="ipr-row-template">
             <?php $this->render_rule_row('__INDEX__', $this->default_rule(), $conditions); ?>
         </template>
 
-        <style>
-            .wppm-wrap textarea { width: 100%; min-height: 74px; direction: ltr; }
-            .wppm-wrap input[type="text"] { width: 100%; direction: ltr; }
-            .wppm-wrap select { width: 100%; }
-            .wppm-wrap code { direction: ltr; display: inline-block; }
-            .wppm-wrap .wppm-field-help { color: #646970; font-size: 12px; margin: 4px 0 0; }
-            .wppm-wrap .wppm-advanced { margin-top: 8px; }
-            .wppm-wrap .wppm-advanced summary { cursor: pointer; }
-            .wppm-wrap .wppm-advanced-note { max-width: 1000px; margin: 16px 0; }
-        </style>
-
-        <script>
-            (function () {
-                const tableBody = document.querySelector('#wppm-rules-table tbody');
-                const template = document.querySelector('#wppm-row-template');
-                const addButton = document.querySelector('#wppm-add-row');
-
-                if (!tableBody || !template || !addButton) return;
-
-                addButton.addEventListener('click', function () {
-                    const index = Date.now().toString();
-                    const html = template.innerHTML.replaceAll('__INDEX__', index);
-                    const wrapper = document.createElement('tbody');
-                    wrapper.innerHTML = html.trim();
-                    tableBody.appendChild(wrapper.firstElementChild);
-                });
-
-                tableBody.addEventListener('click', function (event) {
-                    const button = event.target.closest('.wppm-remove-row');
-                    if (!button) return;
-                    const row = button.closest('tr');
-                    if (row) row.remove();
-                });
-            })();
-        </script>
         <?php
     }
 
@@ -377,7 +375,7 @@ final class WP_Preload_Manager
             <td>
                 <label>
                     <input type="checkbox" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][enabled]" value="1" <?php checked($enabled); ?>>
-                    <?php echo esc_html__('Yes', 'wp-preload-manager'); ?>
+                    <?php echo esc_html__('Yes', 'image-preload-rules'); ?>
                 </label>
             </td>
             <td>
@@ -388,26 +386,26 @@ final class WP_Preload_Manager
                 </select>
             </td>
             <td>
-                <input type="text" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][value]" value="<?php echo esc_attr($value); ?>" placeholder="<?php echo esc_attr__('For example /shop/ or product_cat:iphone', 'wp-preload-manager'); ?>">
+                <input type="text" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][value]" value="<?php echo esc_attr($value); ?>" placeholder="<?php echo esc_attr__('For example /shop/ or product_cat:iphone', 'image-preload-rules'); ?>">
             </td>
             <td>
-                <textarea name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][urls]" placeholder="<?php echo esc_attr__('One image URL per line', 'wp-preload-manager'); ?>"><?php echo esc_textarea($urls); ?></textarea>
-                <details class="wppm-advanced">
-                    <summary><?php echo esc_html__('Advanced responsive preload attributes', 'wp-preload-manager'); ?></summary>
-                    <p class="wppm-field-help"><label><?php echo esc_html__('imagesrcset', 'wp-preload-manager'); ?></label></p>
+                <textarea name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][urls]" placeholder="<?php echo esc_attr__('One image URL per line', 'image-preload-rules'); ?>"><?php echo esc_textarea($urls); ?></textarea>
+                <details class="ipr-advanced">
+                    <summary><?php echo esc_html__('Advanced responsive preload attributes', 'image-preload-rules'); ?></summary>
+                    <p class="ipr-field-help"><label><?php echo esc_html__('imagesrcset', 'image-preload-rules'); ?></label></p>
                     <input type="text" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][imagesrcset]" value="<?php echo esc_attr($imagesrcset); ?>" placeholder="https://example.com/image-768.webp 768w, https://example.com/image-1280.webp 1280w">
-                    <p class="wppm-field-help"><label><?php echo esc_html__('imagesizes', 'wp-preload-manager'); ?></label></p>
+                    <p class="ipr-field-help"><label><?php echo esc_html__('imagesizes', 'image-preload-rules'); ?></label></p>
                     <input type="text" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][imagesizes]" value="<?php echo esc_attr($imagesizes); ?>" placeholder="(max-width: 767px) 100vw, 1280px">
                 </details>
             </td>
             <td>
-                <input type="text" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][media]" value="<?php echo esc_attr($media); ?>" placeholder="<?php echo esc_attr__('For example (min-width: 768px)', 'wp-preload-manager'); ?>">
+                <input type="text" name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][media]" value="<?php echo esc_attr($media); ?>" placeholder="<?php echo esc_attr__('For example (min-width: 768px)', 'image-preload-rules'); ?>">
             </td>
             <td>
                 <select name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][type]">
                     <?php
                     $types = [
-                        ''              => __('No type', 'wp-preload-manager'),
+                        ''              => __('No type', 'image-preload-rules'),
                         'image/avif'    => 'image/avif',
                         'image/webp'    => 'image/webp',
                         'image/jpeg'    => 'image/jpeg',
@@ -424,7 +422,7 @@ final class WP_Preload_Manager
                 <select name="<?php echo esc_attr(self::OPTION_KEY); ?>[<?php echo esc_attr($index); ?>][fetchpriority]">
                     <?php
                     $priorities = [
-                        ''     => __('None', 'wp-preload-manager'),
+                        ''     => __('None', 'image-preload-rules'),
                         'high' => 'high',
                         'auto' => 'auto',
                         'low'  => 'low',
@@ -436,7 +434,7 @@ final class WP_Preload_Manager
                 </select>
             </td>
             <td>
-                <button type="button" class="button wppm-remove-row"><?php echo esc_html__('Remove', 'wp-preload-manager'); ?></button>
+                <button type="button" class="button ipr-remove-row"><?php echo esc_html__('Remove', 'image-preload-rules'); ?></button>
             </td>
         </tr>
         <?php
@@ -548,11 +546,7 @@ final class WP_Preload_Manager
                 return $value !== '' && stripos($path, $value) !== false;
 
             case 'path_regex':
-                if ($value === '') {
-                    return false;
-                }
-                $pattern = '~' . str_replace('~', '\\~', $value) . '~i';
-                return @preg_match($pattern, $path) === 1;
+                return $value !== '' && $this->regex_matches($value, $path);
 
             case 'singular_id':
                 return is_singular() && absint($value) === get_queried_object_id();
@@ -584,10 +578,22 @@ final class WP_Preload_Manager
         return false;
     }
 
+    private function regex_matches(string $expression, string $subject): bool
+    {
+        if ($expression === '' || strlen($expression) > 500 || strpos($expression, "\0") !== false) {
+            return false;
+        }
+
+        $pattern = '~(*LIMIT_MATCH=100000)' . str_replace('~', '\~', $expression) . '~i';
+        $result = preg_match($pattern, $subject);
+
+        return $result === 1;
+    }
+
     private function current_path(): string
     {
         $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_URI'])) : '/';
-        $path = (string) parse_url($request_uri, PHP_URL_PATH);
+        $path = (string) wp_parse_url($request_uri, PHP_URL_PATH);
         return $path !== '' ? $path : '/';
     }
 
@@ -598,7 +604,7 @@ final class WP_Preload_Manager
             return '/';
         }
 
-        $parsed = parse_url($value, PHP_URL_PATH);
+        $parsed = wp_parse_url($value, PHP_URL_PATH);
         $path = is_string($parsed) && $parsed !== '' ? $parsed : $value;
         $path = '/' . ltrim($path, '/');
         $path = strtok($path, '?') ?: $path;
@@ -633,4 +639,6 @@ final class WP_Preload_Manager
     }
 }
 
-new WP_Preload_Manager();
+register_activation_hook(__FILE__, [Image_Preload_Rules_Plugin::class, 'activate']);
+
+new Image_Preload_Rules_Plugin();

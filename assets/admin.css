@@ -1,0 +1,38 @@
+.ipr-wrap textarea {
+    width: 100%;
+    min-height: 74px;
+    direction: ltr;
+}
+
+.ipr-wrap input[type="text"] {
+    width: 100%;
+    direction: ltr;
+}
+
+.ipr-wrap select {
+    width: 100%;
+}
+
+.ipr-wrap code {
+    display: inline-block;
+    direction: ltr;
+}
+
+.ipr-wrap .ipr-field-help {
+    margin: 4px 0 0;
+    color: #646970;
+    font-size: 12px;
+}
+
+.ipr-wrap .ipr-advanced {
+    margin-top: 8px;
+}
+
+.ipr-wrap .ipr-advanced summary {
+    cursor: pointer;
+}
+
+.ipr-wrap .ipr-advanced-note {
+    max-width: 1000px;
+    margin: 16px 0;
+}

@@ -1,104 +1,120 @@
-=== WP Preload Manager ===
-Contributors: PedramDev
-Tags: preload, lcp, performance, elementor, woocommerce, images, core web vitals
+=== Image Preload Rules ===
+Contributors: noonegandom
+Tags: preload, lcp, performance, images, core web vitals
 Requires at least: 5.8
-Tested up to: 6.8
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Manage image preload rules for specific WordPress pages, paths, post types, categories, taxonomy archives, WooCommerce terms, and hero/LCP images.
+Create targeted image preload rules for pages, paths, post types, categories, taxonomies, WooCommerce terms, and responsive LCP images.
 
 == Description ==
 
-WP Preload Manager is a lightweight WordPress performance utility for controlling image preload tags on a per-page basis.
+Image Preload Rules is a lightweight performance utility for controlling image preload tags on a per-page basis.
 
-It is useful when the LCP image is not a normal `<img>` tag, such as an Elementor hero slider, CSS background banner, WooCommerce category hero, or a custom theme background image. Instead of adding preload code manually inside `functions.php`, you can manage rules from the WordPress dashboard.
+It is useful when the Largest Contentful Paint image is not a normal `<img>` element, such as an Elementor hero slider, CSS background banner, WooCommerce category hero, or a custom theme background image. Instead of adding preload markup manually to a theme, you can manage targeted rules from the WordPress dashboard.
 
 Features:
 
 * Preload images only on matching pages.
-* Target the homepage/front page.
-* Target the posts/blog page.
-* Target an exact URL path such as `/shop/`.
-* Target URLs containing a specific path fragment.
-* Target URL paths with regex.
+* Target the front page or posts page.
+* Target an exact URL path, a path fragment, or a regular expression.
 * Target a specific post, page, or product by ID.
-* Target all single items of a post type, such as `product`, `post`, or `page`.
-* Target blog posts inside a category.
-* Target blog category archive pages.
-* Target taxonomy archive pages, such as `product_cat:iphone`.
-* Target single products/posts with a specific taxonomy term, such as `product_cat:iphone`.
+* Target all singular items of a post type.
+* Target posts in a category or category archive pages.
+* Target taxonomy archives and singular content assigned to a taxonomy term.
 * Add optional `media`, `type`, `fetchpriority`, `imagesrcset`, and `imagesizes` attributes.
 * Avoid duplicate preload output on the same page.
-* Translation-ready with Persian/Farsi language files included.
-
-Author: Pedram Karimi  
-GitHub: https://github.com/PedramDev/  
-Plugin repository: https://github.com/PedramDev/wp-preload-manager
+* Preserve rules created by earlier WP Preload Manager or Ghaborg Preload Manager versions.
+* Translation-ready, with a Persian translation included.
 
 == Installation ==
 
-1. Upload the ZIP file from **Plugins > Add New > Upload Plugin**.
-2. Activate **WP Preload Manager**.
-3. Go to **Settings > WP Preload Manager**.
+1. Upload the plugin ZIP through **Plugins > Add New > Upload Plugin**, or install it from the WordPress Plugin Directory.
+2. Activate **Image Preload Rules**.
+3. Go to **Settings > Image Preload Rules**.
 4. Add one or more preload rules.
-5. Save settings.
-6. Purge your page cache/CDN cache.
+5. Save the settings.
+6. Purge any page cache or CDN cache.
 
 == Usage Examples ==
 
-Homepage hero image:
+= Homepage hero image =
 
 * Condition: Homepage / front page
 * Condition value: leave empty
-* Image URL(s): paste the first hero/banner image URL
-* MIME type: `image/webp` if the file is WebP
+* Image URL(s): enter the hero image URL
+* MIME type: select the actual image format, such as `image/webp`
 * Priority: `high`
 
-Shop page:
+= Shop page =
 
 * Condition: Exact URL path
 * Condition value: `/shop/`
 
-WooCommerce product category archive:
+= WooCommerce product category archive =
 
 * Condition: Taxonomy archive page
 * Condition value: `product_cat:iphone`
 
-Products inside a WooCommerce category:
+= Products inside a WooCommerce category =
 
 * Condition: Single item with a taxonomy term
 * Condition value: `product_cat:iphone`
 
-Blog posts inside a category:
+= Responsive desktop and mobile hero images =
 
-* Condition: Blog posts inside a category
-* Condition value: category slug or ID
-
-Responsive desktop/mobile hero preload:
-
-Create two rules with the same condition:
+Create two rules with the same page condition:
 
 * Desktop media: `(min-width: 768px)`
 * Mobile media: `(max-width: 767px)`
 
-== Notes ==
+== Frequently Asked Questions ==
 
-This plugin prints preload tags in `wp_head` with high priority. It does not disable lazy loading by itself. If your optimization plugin lazy-loads background images, exclude the hero section/class there as well.
+= Does this plugin disable lazy loading? =
 
-For Elementor background sliders, find the real image URL from Chrome DevTools: Inspect the slide background element, then check the computed `background-image` value.
+No. It only prints image preload links. If another optimization plugin lazy-loads the same hero or background image, exclude that image or section from lazy loading separately.
+
+= Does it work with Elementor background images? =
+
+Yes. Enter the final image URL used by the background or slider. For responsive layouts, create separate rules with suitable `media` conditions.
+
+= Does it require WooCommerce or Elementor? =
+
+No. The plugin works independently. WooCommerce and Elementor are only examples of common use cases.
+
+= What happens to rules created by the old plugin name? =
+
+Version 1.2.1 automatically copies compatible rules from the previous `wp_preload_manager_rules` or `ghaborg_preload_manager_rules` option when the new option is empty.
 
 == Changelog ==
 
+= 1.2.1 =
+
+* Renamed the main class to use the plugin-specific `Image_Preload_Rules` prefix.
+* Removed the temporary PHP error handler from regular-expression matching.
+* Added a maximum expression length and a PCRE match limit for safer runtime evaluation.
+
+= 1.2.0 =
+
+* Renamed the plugin to Image Preload Rules and changed the directory-compatible slug.
+* Added migration for settings stored by both previous plugin names.
+* Removed the external update header for WordPress.org compatibility.
+* Replaced `parse_url()` with `wp_parse_url()`.
+* Removed manual translation loading and retained WordPress just-in-time translations.
+* Moved admin CSS and JavaScript into dedicated asset files.
+* Updated the WordPress compatibility header and reduced tags to five.
+* Removed development repository metadata from the release package.
+
 = 1.1.0 =
-* Renamed plugin to WP Preload Manager.
-* Added Pedram Karimi author metadata and GitHub links.
-* Added translation-ready strings and Persian/Farsi language files.
-* Added settings link in the plugin list.
-* Added migration from the previous Ghaborg Preload Manager option key.
+
+* Added translation-ready strings and Persian language files.
+* Added a settings link in the plugin list.
 * Added optional `imagesrcset` and `imagesizes` fields.
+* Added migration from the original Ghaborg option key.
 
 = 1.0.0 =
+
 * Initial release.
